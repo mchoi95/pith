@@ -125,7 +125,7 @@ export class Stage {
     for (const b of this.bells) if (!b.hit) { const d = b.p.clone().sub(c.nodes[i].p), v = d.dot(c.nodes[i].b), u = d.dot(c.nodes[i].t); if (b.deg === undefined ? d.length() < .27 : (Math.abs(u) < DS * .8 && v > -n.L - .02 && v < n.R + .02 && d.length() < .4)) { b.hit = true; this.stats.bells++; this.pulse = 1; a1.copy(b.p).applyQuaternion(this.Q).multiplyScalar(this.S * 1.02).add(this.C); this.bits.add(a1, a2.set(0, 0, 0), this.lk.glow, .5, .7, 2, 0); for (let k = 0; k < 8; k++) this.bits.add(a1, a2.set(Math.random() - .5, Math.random(), Math.random() * .5).multiplyScalar(2.4), this.lk.glow, .03 + Math.random() * .03, .8, 3, 1); if (b.deg !== undefined) this.A.bell(w, b.deg); else { this.lit = b.p.clone(); this.litV = 1.6; } this.g.buzz(12); if (r) for (let k = Math.max(0, r.n - 14); k < r.n; k++) r.glow[k] = 1.4; if (b.deg !== undefined) this.songNotes.push({ s: i, deg: b.deg, bell: true }); this.emit('bell', b); } }
     for (const b of this.opt.sheep || []) if (!b.hit && b.p.angleTo(c.p) < w.w) this.baa(b);
     if (w.grain) { const f = Math.floor(this.phi(c.p) * 15); if (this.lastPhi !== null && f !== this.lastPhi) this.A.ratchet(f, c.v); this.lastPhi = f; }
-    if (++this.islandT >= 7) { this.islandT = 0; this.checkIslands(); }
+    if (++this.islandT >= 7) { this.islandT = 0; if (c.active && this.pieces && this.remaining() < (this.w.bands ? .10 : .06)) this.tail = (this.tail || 0) + .2; this.checkIslands(); }
     this.emit('cut', c.nodes[i], i);
   }
   remaining() { return clamp(1 - (this.mask.cut + this.stones.reduce((a, s) => a + (s.on ? 2 * Math.PI * (1 - Math.cos(s.r)) : 0), 0)) / (4 * Math.PI)); }
@@ -170,7 +170,7 @@ export class Stage {
     } }
   complete() { if (this.done) return; const m = this.mask; this.done = true; for (const I of m.islands()) this.popIsland(I); for (const p of [this.planet, this.planet2]) if (p) p.u.uBare.value = 1; this.pulse = 1; this.stats.whole = this.pieces === 0 && this.cut.active; this.stones.forEach(s => { if (s.on) this.popStone(s); }); if (this.lump && this.lump.on) this.catchLump(); this.A.bare(this.w); if (this.cut.active) this.cut.end(); else if (!this.rel && !this.landing) { this.finale(); } }
   finale() { if (this.fin) return; if (this.w.layers && this.layer < this.w.layers.length) { this.nextLayer(); return; } this.fin = true; this.party = true; this.spray(new V(0, .3, .9).normalize(), 30, 1.6); this.emit('complete', this.stats); }
-  nextLayer() { this.layer++; this.pl = this.pieces; this.baked = this.next; this.done = false; this.mask.clear(); this.cut.active = false; this.cut.nodes = []; this.print(); this.buttons.uSkin.value = this.lk.skin; this.jig = { x: 0, v: 2.2 }; this.pulse = 1; this.A.layer(this.layer); this.emit('layer', this.layer); this.tS = 1; }
+  nextLayer() { this.layer++; this.tail = 0; this.pl = this.pieces; this.baked = this.next; this.done = false; this.mask.clear(); this.cut.active = false; this.cut.nodes = []; this.print(); this.buttons.uSkin.value = this.lk.skin; this.jig = { x: 0, v: 2.2 }; this.pulse = 1; this.A.layer(this.layer); this.emit('layer', this.layer); this.tS = 1; }
   // ----- residents -----
   runStones(dt) {
     const M = new THREE.Matrix4(), s3 = new V(); this.stoneT = (this.stoneT || 0) + 1; const chk = this.stoneT % 9 === 0; this.stones.forEach((s, i) => {

@@ -113,6 +113,6 @@ the long ribbon you might have had, and that turned out to be enough.
 | Vibration feels right on Android | Not felt. iPhones do not allow web pages to vibrate at all |
 | 20 to 30 minutes to the ending, 60 to 90 for most stickers | A guess, see above |
 | Every fruit can be done in one ribbon | Checked: a robot managed it on every fruit on the tree. On the hardest (Cobble) only 9 of 49 different starts worked |
-| Random windfalls can always be finished | 52 different ones were played by a clumsy robot. After the last fix, all but one of the twelve re-tested finished inside 90 seconds; that one was still going, not stuck |
+| Random windfalls can always be finished | A clumsy robot played 55 different ones. Two spinning ones never ended, which is now fixed, and both finish. Spinning ones are still the slowest, at up to 77 seconds. With endless fruit, I cannot promise there is no bad one |
 | "Longer than a blue whale" and friends in the book | Rounded, commonly quoted lengths that I did not look up. The fruit are assumed to be about the size of an orange |
 | First load is about 6 MB | Measured on disk: most of it is recorded instruments |

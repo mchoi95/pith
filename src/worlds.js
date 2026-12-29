@@ -65,8 +65,12 @@ export const WORLDS = [
     A: '#0c1440', B: '#24347e', C: '#8fa4e8', D: '#fff3c8', p: ['#ffb36b', '#ffe3a8', '#ffffff'],
     note: 'The last one. You are standing inside it.', stamps: [] },
 ];
+// Not on the tree.
+export const MOON = { id: 'moon', name: 'The Moon', skin: 'moon', seed: 14, pulp: 1, w: .15, speed: 1.9, curl: .36, phase: .24, off: true,
+  sky: '#1b1d5c', sky2: '#15164a', motif: 9, ink: '#14122e', pith: '#fff6da', zest: '#e8c96a', glow: '#fff6b8', A: '#f3e6bd', B: '#d8c08a', C: '#fffbe6', D: '#8d7a5e', p: ['#070a2c', '#3d4bb8', '#fff3c4'],
+  note: 'So that is what it was. Only cuts where it is lit.', stamps: [[['cow'], 1, .15, 'any'], [['tent'], 2, .10, 'any'], [['castle'], 1, .12, 'any']] };
 export function look(w, layer) {
   const s = layer ? { ...w, ...layer } : w;
-  return { A: c(s.A), B: c(s.B), C: c(s.C), D: c(s.D), K: c(s.ink), ink: c(s.ink), pith: c(w.pith), zest: c(s.zest), glow: c(w.glow), sky: c(w.sky), sky2: c(w.sky2), p0: c(w.p[0]), p1: c(w.p[1]), p2: c(w.p[2]), pulp: w.pulp, curl: w.curl, heal: w.heal, lump: w.lump, dark: w.dark, bands: w.bands, gloss: w.gloss || 0 };
+  return { A: c(s.A), B: c(s.B), C: c(s.C), D: c(s.D), K: c(s.ink), ink: c(s.ink), pith: c(w.pith), zest: c(s.zest), glow: c(w.glow), sky: c(w.sky), sky2: c(w.sky2), p0: c(w.p[0]), p1: c(w.p[1]), p2: c(w.p[2]), pulp: w.pulp, curl: w.curl, heal: w.heal, lump: w.lump, dark: w.dark, bands: w.bands, phase: w.phase, gloss: w.gloss || 0 };
 }
-export const byId = Object.fromEntries(WORLDS.map((w, i) => [w.id, (w.i = i, w)]));
+export const byId = Object.fromEntries(WORLDS.map((w, i) => [w.id, (w.i = i, w)])); byId.moon = MOON;

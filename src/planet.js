@@ -5,14 +5,14 @@ const V = THREE.Vector3;
 export function makePlanet(look, mask, noise, opt = {}) {
   const u = {
     uMask: { value: mask ? mask.rt.texture : null }, uLow: { value: mask ? mask.low : null }, uSkin: { value: look.skin }, uSkin2: { value: look.skin2 || look.skin }, Qi: { value: new THREE.Matrix3() }, uC: { value: new V() }, uS: { value: 1 }, uTh: { value: look.th || .06 },
-    uInk: { value: look.ink }, uPith: { value: look.pith }, uZest: { value: look.zest }, uP0: { value: look.p0 }, uP1: { value: look.p1 }, uP2: { value: look.p2 }, uSky: { value: look.sky }, uEyeDir: { value: new V(0, 0, 1) }, uBlink: { value: 0 }, uLid: { value: 0 }, uTime: { value: 0 }, uN: { value: noise }, uKnife: { value: new V(0, 0, 1) }, uKnifeR: { value: 0 }, uPoke: { value: new THREE.Vector4(0, 0, 1, 0) }, uBare: { value: opt.bare ? 1 : 0 }, uLump: { value: new THREE.Vector4(0, 0, 1, 0) }, uNow: { value: 0 }, uHeal: { value: 0 }, uDark: { value: 0 }, uGlow: { value: 0 }, uMir: { value: new V(1, 1, 1) }, uBand: { value: [0, 0, 0, 0, 0, 0, 0] }, uGrain: { value: 0 }, uFade: { value: 1 }, uGloss: { value: look.gloss || 0 }
+    uInk: { value: look.ink }, uPith: { value: look.pith }, uZest: { value: look.zest }, uP0: { value: look.p0 }, uP1: { value: look.p1 }, uP2: { value: look.p2 }, uSky: { value: look.sky }, uEyeDir: { value: new V(0, 0, 1) }, uBlink: { value: 0 }, uLid: { value: 0 }, uTime: { value: 0 }, uN: { value: noise }, uKnife: { value: new V(0, 0, 1) }, uKnifeR: { value: 0 }, uPoke: { value: new THREE.Vector4(0, 0, 1, 0) }, uBare: { value: opt.bare ? 1 : 0 }, uLump: { value: new THREE.Vector4(0, 0, 1, 0) }, uNow: { value: 0 }, uHeal: { value: 0 }, uDark: { value: 0 }, uGlow: { value: 0 }, uMir: { value: new V(1, 1, 1) }, uBand: { value: [0, 0, 0, 0, 0, 0, 0] }, uGrain: { value: 0 }, uFade: { value: 1 }, uSun: { value: new V(0, 0, 1) }, uGloss: { value: look.gloss || 0 }
   };
-  const def = { PULP: look.pulp }; if (look.pulp === 'skin') { def.PULP = 99; def.ONION = 1; } if (look.heal) def.HEAL = 1; if (look.lump) def.LUMP = 1; if (look.dark) def.DARK = 1; if (look.bands) def.BANDS = 1; if (opt.inside) def.INSIDE = 1; if (opt.mini) def.MINI = 1;
+  const def = { PULP: look.pulp }; if (look.pulp === 'skin') { def.PULP = 99; def.ONION = 1; } if (look.heal) def.HEAL = 1; if (look.lump) def.LUMP = 1; if (look.dark) def.DARK = 1; if (look.bands) def.BANDS = 1; if (look.phase) def.PHASE = 1; if (opt.inside) def.INSIDE = 1; if (opt.mini) def.MINI = 1;
   const m = new THREE.Mesh(opt.inside ? new THREE.SphereGeometry(8, 32, 24) : new THREE.SphereGeometry(1.03, 40, 28), new THREE.ShaderMaterial({ uniforms: u, defines: def, side: opt.inside ? THREE.BackSide : THREE.FrontSide,
     vertexShader: `varying vec3 w;uniform vec3 uC;uniform float uS;void main(){w=position*uS+uC;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     fragmentShader: /* glsl */`
 precision highp float;precision highp samplerCube;
-uniform samplerCube uMask,uLow,uSkin,uSkin2;uniform mat3 Qi;uniform vec3 uC;uniform float uS,uTh,uTime,uKnifeR,uBare,uNow,uHeal,uDark,uGlow,uLid,uFade,uGloss;uniform vec3 uInk,uPith,uZest,uSky,uKnife;uniform vec3 uMir;uniform vec4 uPoke,uLump;varying vec3 w;
+uniform samplerCube uMask,uLow,uSkin,uSkin2;uniform mat3 Qi;uniform vec3 uC;uniform float uS,uTh,uTime,uKnifeR,uBare,uNow,uHeal,uDark,uGlow,uLid,uFade,uGloss;uniform vec3 uInk,uPith,uZest,uSky,uKnife;uniform vec3 uMir,uSun;uniform vec4 uPoke,uLump;varying vec3 w;
 #ifdef BANDS
 uniform float uBand[7];
 vec3 bnd(vec3 p){int i=int(clamp(floor((p.y+1.)*3.5),0.,6.));float a=uBand[i],c=cos(a),s=sin(a);return vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);}
@@ -75,6 +75,9 @@ void main(){
   // the zest bruises dark right along the cut
   #ifndef MINI
   {vec3 e1=normalize(cross(q,vec3(.3,.8,.5))),e2=cross(q,e1);float k=.012;float s=hole(normalize(q+e1*k))+hole(normalize(q-e1*k))+hole(normalize(q+e2*k))+hole(normalize(q-e2*k));col=mix(col,uInk,smoothstep(0.,2.,s)*.55);}
+  #endif
+  #ifdef PHASE
+  {float li=smoothstep(-.07,.05,dot(q,uSun)+(nz(q*2.3).r-.5)*.10);vec3 dk=mix(uSky*.75,sk*vec3(.20,.22,.42),.55);dk=mix(dk,uInk,stripes(dot(p,normalize(vec3(.42,.86,-.2)))*30.,.3)*.5);col=mix(dk,col,li);}
   #endif
   #ifdef DARK
   {float gl=0.;vec3 e1=normalize(cross(q,vec3(.3,.8,.5))),e2=cross(q,e1);float ro0=nz(vec3(gl_FragCoord.xy*.13,.3)).a*6.2831;for(int i=0;i<14;i++){float k=.03+.5*sqrt(float(i)/14.)*float(i)/14.;float a=ro0+float(i)*2.39996;gl+=hole(normalize(q+(e1*cos(a)+e2*sin(a))*k))*(1.-float(i)/15.);}gl*=.2;

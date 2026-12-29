@@ -12,6 +12,9 @@ float waterlines(float d){float k=pow(max(d,0.)/.009,.72);return stripes(k,.42*s
 vec3 fields(vec3 p,float f,vec3 a,vec3 b,float ink){vec3 q=p+.05*vec3(fb3(p*4.),fb3(p*4.+9.),fb3(p*4.+5.));vec3 w=worley(q*f);vec3 c=mix(a,b,fract(w.z*7.3));float s=dot(p,dirOf(w.z))*f*(16.+10.*fract(w.z*3.7));c=mix(c,K,stripes(s,.2+.12*fract(w.z*11.))*ink*step(.25,fract(w.z*5.1)));c=mix(c,K,(1.-smoothstep(.02,.05,w.y-w.x))*.85*ink*1.4);return c;}
 `;
 const SK = {
+moon: `vec4 skin(vec3 p){vec3 q=p+.02*vec3(fb3(p*7.),fb3(p*7.+3.),fb3(p*7.+8.));float m=height(p,1.15);vec3 c=mix(A,B,edge(m,.53)*.85);c=mix(c,D,stripes(fbm(p*2.+4.)*46.,.22)*edge(m,.53)*.30);float ink=0.,hi=0.;
+ for(int k=0;k<4;k++){float f=2.1+float(k)*float(k)*1.25+float(k)*1.4;vec3 w=worley(q*f+float(k)*5.);float r=.13+.24*fract(w.z*7.7);if(fract(w.z*3.3)<.30)continue;float d=w.x-r;float e=1./f;float inn=smoothstep(.012*f*.3,-.012*f*.3,d);c=mix(c,mix(D,B,.45),inn*.55);hi=max(hi,(smoothstep(.0,.02,d)*(1.-smoothstep(.03,.075,d)))*.8);ink=max(ink,1.-smoothstep(.010,.020,abs(d)));ink=max(ink,inn*stripes((d)*24.,.30)*.55);if(k==0){float ry=stripes(atan(q.y-p.z*.3,q.x)*7.,.10)*smoothstep(.55,.05,d)*step(0.,d)*step(.72,fract(w.z*11.));hi=max(hi,ry);}}
+ c=mix(c,C,hi*.75);c=mix(c,K,ink*.72);c=mix(c,K,(1.-smoothstep(.05,.09,worley(p*30.).x))*.35);return vec4(c,1.);}`,
 marmalade: `vec4 skin(vec3 p){float h=height(p,1.25);float d=.5-h;float land=edge(h,.5);vec3 c=A;
  float rh=0.;for(int i=0;i<6;i++)rh=max(rh,ln(dot(p,dirOf(float(i)*.137+.03)),.0018));c=mix(c,D,rh*.75);
  c=mix(c,K,waterlines(d)*.85);float sw=stripes(p.y*30.+1.1*sin(p.x*7.)+1.1*sin(p.z*6.),.10)*smoothstep(.40,.36,h);c=mix(c,D,sw*.9);

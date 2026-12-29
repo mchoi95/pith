@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Sketch 3: yank the cloth</title>
+<style>html,body{margin:0;overflow:hidden;background:#f3c7cf;touch-action:none;height:100%}canvas{display:block}</style><body><script src=matter.min.js></script><script>
+// Grab the red hem and pull. Slowly drags everything off. Fast enough and nothing moves.
+const M=Matter,c=document.body.appendChild(document.createElement('canvas')),x=c.getContext('2d');let W=800,H=700,sc=1,ox=0,oy=0;
+function size(){c.width=innerWidth;c.height=innerHeight;sc=Math.min(innerWidth/W,innerHeight/H);ox=(innerWidth-W*sc)/2;oy=(innerHeight-H*sc)/2}onresize=size;size();
+let en,obs,cl,lvl=0,t=0,msg='',drag=null,done=0;const TY=450,TL=130,TR=600,CH=5;
+const bx=(X,h,w,col,lift=0)=>Object.assign(M.Bodies.rectangle(X,TY-CH-lift-h/2,w,h,{friction:.5,frictionStatic:.9,restitution:.02,density:.002}),{col,hh:h,ww:w});
+const L=[()=>[bx(260,60,50,'#fff'),bx(430,90,34,'#7fc4c9')],()=>[bx(230,30,90,'#fff'),bx(230,70,26,'#7fc4c9',30),bx(420,120,30,'#e9a13b'),bx(520,50,50,'#fff')],()=>[bx(300,160,120,'#c9803f'),bx(300,70,70,'#fff',160),bx(300,40,40,'#d9415b',230),bx(500,150,26,'#7fc4c9')],
+()=>[bx(200,46,46,'#c9803f'),bx(300,46,46,'#c9803f'),bx(400,46,46,'#c9803f'),bx(300,20,250,'#fff',46),bx(250,70,30,'#7fc4c9',66),bx(360,110,30,'#d9415b',66)]];
+function init(){en=M.Engine.create();en.gravity.y=1.1;obs=L[lvl%L.length]();M.Composite.add(en.world,[M.Bodies.rectangle((TL+TR)/2,TY+15,TR-TL,30,{isStatic:true,friction:.6}),M.Bodies.rectangle(400,720,2000,40,{isStatic:true}),...obs]);cl={x:0,v:0,free:false};t=0;done=0;msg=''}
+function step(){t++;if(drag&&!cl.free){const nx=Math.max(cl.x,drag.x-drag.s);cl.v=nx-cl.x;cl.x=nx}else if(cl.x>5||cl.free){cl.v*=.99;cl.x+=cl.v}else cl.v=0;
+ const left=TL+10+cl.x;if(left>TR)cl.free=true;
+ for(const o of obs){const base=o.bounds.max.y;if(base>TY-CH-3&&base<TY+6&&o.position.x+o.ww/2>left&&cl.v>.05){const dv=cl.v-o.velocity.x,f=Math.sign(dv)*Math.min(Math.abs(dv)*.02,.0024)*o.mass;M.Body.applyForce(o,{x:o.position.x,y:base},{x:f,y:0})}}
+ M.Engine.update(en,16.667);if(cl.free){done++;if(done==70){const ok=obs.filter(o=>Math.abs(o.angle%6.28)<.3&&o.position.y<TY+5).length;msg=ok==obs.length?'!':ok+' / '+obs.length;if(ok==obs.length)lvl++}if(done>150)init()}}
+function draw(){x.setTransform(1,0,0,1,0,0);x.fillStyle='#f3c7cf';x.fillRect(0,0,c.width,c.height);x.setTransform(sc,0,0,sc,ox,oy);x.fillStyle='#5a2333';x.fillRect(TL,TY,TR-TL,16);x.fillRect(TL+20,TY,16,250);x.fillRect(TR-36,TY,16,250);
+ const l=TL+10+cl.x;x.strokeStyle='#d7263d';x.lineWidth=CH*2;x.lineJoin='round';x.beginPath();const w=Math.min(1,Math.abs(cl.v)/20);if(l<TR){x.moveTo(l,TY-3);for(let X=l;X<TR;X+=12)x.lineTo(X,TY-3-w*3*Math.sin(X*.1+t));x.lineTo(TR+6,TY)}const hx=drag?Math.max(TR+16,drag.x):TR+12+cl.x*(cl.free?1:.8),hy=drag?drag.y:TY+130-(cl.free?90:0);x.quadraticCurveTo((TR+hx)/2+10,TY+20,hx,hy);x.stroke();x.fillStyle='#d7263d';x.beginPath();x.arc(hx,hy,13,0,7);x.fill();
+ for(const o of obs){x.save();x.translate(o.position.x,o.position.y);x.rotate(o.angle);x.fillStyle=o.col;x.strokeStyle='#5a2333';x.lineWidth=3;x.fillRect(-o.ww/2,-o.hh/2,o.ww,o.hh);x.strokeRect(-o.ww/2,-o.hh/2,o.ww,o.hh);x.restore()}
+ x.fillStyle='#5a2333';x.font='bold 60px Georgia';x.fillText(msg,360,120)}
+const P=e=>({x:(e.clientX-ox)/sc,y:(e.clientY-oy)/sc});onpointerdown=e=>{const p=P(e);drag={...p,s:p.x-cl.x}};onpointermove=e=>{if(drag)Object.assign(drag,P(e))};onpointerup=()=>drag=null;init();
+if(location.hash!=='#m')(function l(){step();draw();requestAnimationFrame(l)})();
+window.Y={step,draw,init,grab(){drag={x:TR+12,y:TY+120,s:TR+12}},move(X){drag.x=X},rel(){drag=null},lv(n){lvl=n;init()},get st(){return{lvl,msg,free:cl.free,obs:obs.map(o=>[o.position.x|0,+o.angle.toFixed(2)])}}}
+</script>

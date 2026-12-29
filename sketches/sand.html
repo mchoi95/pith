@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Sketch 2: bow the plate</title>
+<style>html,body{margin:0;overflow:hidden;background:#101314;touch-action:none;height:100%}canvas{display:block;margin:auto}</style><body><script>
+// Rub the rim of a metal plate. Where you rub picks the shape, how fast you rub picks how hard the sand jumps.
+const c=document.body.appendChild(document.createElement('canvas')),x=c.getContext('2d');let S,off,G=420;
+const N=42000,px=new Float32Array(N),py=new Float32Array(N);for(let i=0;i<N;i++){px[i]=Math.random();py[i]=Math.random()}
+const img=x.createImageData(G,G),oc=document.createElement('canvas');oc.width=oc.height=G;const ox=oc.getContext('2d');
+function size(){S=Math.min(innerWidth,innerHeight)*.86|0;c.width=innerWidth;c.height=innerHeight;off=[(innerWidth-S)/2,(innerHeight-S)/2]}onresize=size;size();
+let bow=0,m=[1,2],e=0,goal=[3,5],win=0,score=0,last=null,down=0;const modes=[[1,2],[1,3],[2,3],[1,4],[2,4],[3,4],[2,5],[3,5],[1,5],[4,5],[3,6],[4,7]];
+const u=(X,Y,a,b)=>Math.cos(a*Math.PI*X)*Math.cos(b*Math.PI*Y)-Math.cos(b*Math.PI*X)*Math.cos(a*Math.PI*Y);
+let ac,os,og;function audio(){if(ac)return;ac=new AudioContext();og=ac.createGain();og.gain.value=0;og.connect(ac.destination);os=[1,2.76,5.4].map((r,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=i?'sine':'triangle';g.gain.value=[.5,.2,.1][i];o.connect(g).connect(og);o.start();o.r=r;return o})}
+function pt(ev){const X=(ev.clientX-off[0])/S,Y=(ev.clientY-off[1])/S;if(last&&down){const d=Math.hypot(X-last[0],Y-last[1]);bow=Math.min(1,bow+d*1.6)}last=[X,Y];const a=(Math.atan2(Y-.5,X-.5)/6.2832+1)%1;m=modes[Math.min(11,Math.floor((a*4%1)*12))]}
+onpointerdown=ev=>{audio();down=1;last=null;pt(ev)};onpointermove=ev=>{if(down)pt(ev)};onpointerup=()=>down=0;
+function step(){bow*=.955;const A=bow*.05,a=m[0],b=m[1];for(let i=0;i<N;i++){if(A<.0004)break;const v=Math.abs(u(px[i],py[i],a,b))*A;px[i]+=(Math.random()-.5)*v;py[i]+=(Math.random()-.5)*v;if(px[i]<0)px[i]=-px[i];if(px[i]>1)px[i]=2-px[i];if(py[i]<0)py[i]=-py[i];if(py[i]>1)py[i]=2-py[i]}
+ let on=0;for(let i=0;i<N;i+=20)if(Math.abs(u(px[i],py[i],goal[0],goal[1]))<.16)on++;e=on/(N/20);if(e>.8){win++;if(win>40){score++;win=0;goal=modes[Math.random()*12|0]}}else win=0;
+ if(ac){og.gain.value=bow*.3;os.forEach(o=>o.frequency.value=o.r*(70+18*(a*a+b*b)))}}
+function draw(){const d=img.data;for(let j=0,k=0;j<G;j++)for(let i=0;i<G;i++,k+=4){const g=Math.abs(u(i/G,j/G,goal[0],goal[1]))<.035?26:0;d[k]=36+g;d[k+1]=30+g*.8;d[k+2]=28+g*.3;d[k+3]=255}for(let i=0;i<N;i++){const k=((py[i]*(G-1)|0)*G+(px[i]*(G-1)|0))*4;d[k]=Math.min(255,d[k]+95);d[k+1]=Math.min(255,d[k+1]+80);d[k+2]=Math.min(255,d[k+2]+48)}
+ ox.putImageData(img,0,0);x.fillStyle='#101314';x.fillRect(0,0,c.width,c.height);x.drawImage(oc,off[0],off[1],S,S);x.fillStyle='#e8b04a';for(let i=0;i<score;i++)x.fillRect(off[0]+i*14,off[1]-16,9,9);x.fillRect(off[0],off[1]+S+10,S*e,3)}
+if(location.hash!=='#m')(function l(){step();draw();requestAnimationFrame(l)})();
+window.K={step,draw,rub(i,s){m=modes[i];bow=s},get st(){return{e,score,goal,m}}}
+</script>

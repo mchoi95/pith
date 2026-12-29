@@ -1,0 +1,1 @@
+{ "name": "Pith", "short_name": "Pith", "description": "Peel a small world in one long ribbon. It opens its eyes and sings the path you cut.", "start_url": "./index.html", "display": "standalone", "background_color": "#2146c7", "theme_color": "#2146c7", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }] }

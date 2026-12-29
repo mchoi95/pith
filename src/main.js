@@ -62,4 +62,4 @@ class App {
     if (this.mode === 'play' && this.st) { const s = this.st; this.steer(dt); if (this.first) this.hint(dt); s.update(dt); this.watch(dt); if (this.st !== s) return; if (this.calm) { s.shake = 0; } const A = this.audio; if (A.mode === 'peel') { const lv = s.fin ? 1 : 1 - s.remaining(); A.level += (lv - A.level) * (1 - Math.exp(-dt * 2)); if (!s.cut.active && !s.rel) A.gate = 1; } const cut = s.cut.active && s.ptr.on; if (cut !== this.cc) { this.cc = cut; this.cv.classList.toggle('cut', cut); } if (!this.blind) s.render(this.r); }
     else if (this.mode === 'hub' && this.hub) { const h = this.hub; if (h.zooming) h.zoom = Math.min(1, h.zoom + dt * 1.5); if (h.later > 0 && (h.later -= dt) <= 0) { h.focus(h.laterTo); this.audio.fanfare(false); } h.update(dt); if (!this.blind) h.render(this.r); this.ui.labels(h); } }
 }
-const app = window.pith = new App(); if (TEST) window.PithRobot = Robot;
+const app = window.pith = new App(); if (TEST) { window.PithRobot = Robot; window.PithWind = windfall; }

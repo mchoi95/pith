@@ -51,8 +51,8 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .sheet{position:absolute;inset:0;background:#fbeed0;pointer-events:auto;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:calc(20px + var(--t)) 18px calc(40px + var(--b));transition:opacity .3s,transform .45s cubic-bezier(.2,1.1,.4,1),visibility .3s;scrollbar-width:thin;background-image:radial-gradient(rgba(180,120,60,.17) 1.2px,transparent 1.4px);background-size:14px 14px}
 .sheet.hide{transform:translateY(40px)}
 .sheet .in{max-width:1060px;margin:0 auto}
-.tabs{display:flex;gap:8px;margin:0 62px 22px 0;flex-wrap:wrap}
-.tabs button{font:400 25px/1 Shrikhand,serif;padding:9px 18px 12px;border-radius:14px;border:3px solid transparent;opacity:.55}.tabs button.on{background:var(--ink);color:var(--glow);opacity:1}
+.tabs{display:flex;gap:4px;margin:0 58px 22px 0;flex-wrap:wrap}
+.tabs button{font:400 clamp(17px,5.2vw,25px)/1 Shrikhand,serif;padding:10px clamp(11px,3.2vw,18px) 13px;border-radius:14px;border:3px solid transparent;opacity:.55}.tabs button.on{background:var(--ink);color:var(--glow);opacity:1}
 .x{position:fixed}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .pg{position:relative;border:3px solid var(--ink);border-radius:14px;overflow:hidden;aspect-ratio:3/4;box-shadow:0 4px 0 var(--ink);display:block;width:100%;text-align:left}

@@ -6,8 +6,8 @@ what you should not take on trust.
 ## The three things to know first
 
 1. **Nobody has held it yet.** It was built and tested on a computer with no graphics card, no
-   speakers and no touch screen. Robots have played every fruit to the end many times, with real
-   mouse and touch events too, but no human hand has felt the peel and no ear has heard the band.
+   speakers and no touch screen. Robots have played every fruit to the end many times, and I checked that
+   mouse and finger input both work, but no human hand has felt the peel and no ear has heard the band.
    Those are the two things you asked to be best at, so they are the two things to judge yourself.
 2. **Peeling is not a brand-new idea in the world.** It is new for *you*, which is what you asked for.
    A late search found small peeling games (Perfect Peel, One Peel, Peel Frenzy) and two that peel
@@ -24,12 +24,12 @@ what you should not take on trust.
 - **Choosing.** Three sketches were made: peeling a world, bowing a metal plate until sand jumps into
   figures, and yanking a tablecloth. The peel was the one that was still interesting with no goal,
   no score and no sound.
-- **The first curl.** A strip lifting and rolling back over itself looked good within the first hour.
+- **The first curl.** A strip lifting and rolling back over itself looked good in the very first sketch.
 - **The true shape.** Peel a ball in one spiral and press the peel flat, and you do not get a circle or a
   zigzag: you get a double spiral. That is real geometry, and it has been written up properly
   (Bartholdi and Henriques, *Orange Peels and Fresnel Integrals*, 2012,
   [arXiv 1202.3033](https://arxiv.org/abs/1202.3033)). The game does the sum for whatever wobbly path
-  you cut, so every pressed peel in the book is exactly the shape a real one would be.
+  you cut, so every pressed peel in the book is the shape a real one would be.
 - **The ideas for fruit.** Once cutting worked, "what if it grows back", "what if there are two", "what
   if you are inside" each took a small amount of code. Good sign for the idea.
 - **The names and the jokes.**
@@ -86,7 +86,7 @@ what you should not take on trust.
 | Pull one brick, everything falls | tap | Jenga |
 | Stretch and pop a bubble that holds a memory | pinch | A sad story wearing a toy |
 
-Thrown out of Pith itself: a timer, a score, a "game over", lives, and coins. A bad cut costs you nothing but
+Left out of Pith on purpose: a timer, a score, a "game over", lives, and coins. A bad cut costs you nothing but
 the long ribbon you might have had, and that turned out to be enough.
 
 ## Do not trust this in a real product
@@ -109,7 +109,7 @@ the long ribbon you might have had, and that turned out to be enough.
 |---|---|
 | Runs smoothly on a normal laptop or phone | **Not measured.** The game's own sums take under 1 ms of a typical frame here and about 2 to 9 ms on a busy one, against 16 available. The drawing could not be timed without a graphics card. If the machine falls behind, the picture gets softer to keep it moving |
 | Battery and heat on a phone | Not measured |
-| The music sounds good | **Not heard.** I checked that all 17 pieces play, that none is distorted by being too loud, and that the notes fit their chords |
+| The music sounds good | **Not heard.** I checked that all 18 pieces play and that none is distorted by being too loud. The notes are steered on to the chords by the rules, but nobody has listened to the result |
 | Vibration feels right on Android | Not felt. iPhones do not allow web pages to vibrate at all |
 | 20 to 30 minutes to the ending, 60 to 90 for most stickers | A guess, see above |
 | Every fruit can be done in one ribbon | Checked: a robot managed it on every fruit on the tree. On the hardest (Cobble) only 9 of 49 different starts worked |

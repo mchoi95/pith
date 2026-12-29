@@ -37,7 +37,7 @@ export class Stage {
   setupRules() {
     const w = this.w, r = this.rules = { w: w.w, speed: w.speed, glide: w.glide, turn: w.glide ? 1.5 : 1.05 };
     if (w.heal) { this.HK = 1 / 64; r.tv = t => (t * this.HK) % 1; r.endless = true; this.strips = []; }
-    if (w.phase) { this.sun = new V(.3, .2, 1).normalize(); r.speedAt = p => { const d = p.dot(this.sun); return .10 + .90 * sm((d + .10) / .16); }; }
+    if (w.phase) { this.sun = new V(.3, .2, 1).normalize(); r.speedAt = p => { const d = p.dot(this.sun); return .24 + .76 * sm((d + .12) / .18); }; }
     if (w.grain) { r.speedAt = (p, h) => { const g = this.grainAt(p, h); return 1.4 - .95 * g * g; }; r.grain = (p, h) => { const d = this.ridge(p, a3); let s = d.dot(h); if (s < 0) { d.negate(); s = -s; } const ang = Math.atan2(a1.crossVectors(h, d).dot(p), s); return Math.abs(ang) < .8 ? ang * .8 : 0; }; }
     this.cut = new Cut(this.mask, r);
     if (w.bands) { this.th = [0, 0, 0, 0, 0, 0, 0]; this.om = [.10, -.16, .20, -.13, .22, -.17, .11]; const f = (x, y, z, k) => { const i = clamp(Math.floor((y + 1) * 3.5), 0, 6), a = k === undefined || !this.thP ? this.th[i] : this.thP[i] + (this.th[i] - this.thP[i]) * k, c = Math.cos(a), s = Math.sin(a); return [x * c + z * s, -x * s + z * c]; }; const o = new V(); this.cut.band = q => { const r = f(q.x, q.y, q.z); return o.set(r[0], q.y, r[1]); }; this.cut.bandXZ = f; this.cut.onNode = n => { n.th = this.th.slice(); this.thP = n.th; }; }

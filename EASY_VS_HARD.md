@@ -54,6 +54,10 @@ what you should not take on trust.
   full song, small ones chirp, and a press skips it.
 - **Making music from a hand.** Up is higher, faster is busier, and every note is nudged on to the
   chord the band is playing, so it should be hard to make it sound wrong. "Should" is the honest word.
+- **I broke the best moment near the end and almost shipped it.** While making the songs shorter I gave the
+  note limit a name the ribbon was already using for something else. Every ribbon came off scrambled, with spikes.
+  All the robots still said "finished, no errors", because the robots do not look. I only saw it when I filmed the
+  trailer. If you take one lesson from this page, take that one: passing tests are not the same as looking.
 - **The moon.** The surprise after the ending first looked like a slice of a log.
 
 ## Ideas thrown out, and why
@@ -96,8 +100,8 @@ the long ribbon you might have had, and that turned out to be enough.
   off, but it has no spoken description, and the dark fruit depends on seeing a small pool of light.
 - **The page needs WebGL 2**, which any phone or laptop browser from recent years has. Older ones get a polite
   note and no game.
-- **There is one large script and few automatic checks.** The test robots live in the build, but there is
-  no safety net that runs by itself when somebody changes the code.
+- **There is no safety net.** The test robots live in the game, but nothing runs them by itself when somebody
+  changes the code, and as above, they would not notice something ugly.
 
 ## Numbers I could not check
 

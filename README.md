@@ -33,4 +33,5 @@ To build it: `npm install`, then `./build.sh`, then serve the `dist` folder.
 - The peeling, snapping and squelching sounds were made for this game by `tools/foley.py`.
 - Lettering: [Shrikhand](https://github.com/jonpinhorn/shrikhand) and Sofia Sans Extra Condensed (SIL Open Font License).
 - Drawing library: [three.js](https://threejs.org) (MIT).
+- One of the early sketches (`sketches/yank.html`) uses [matter.js](https://brm.io/matter-js/) (MIT).
 - No pictures were used. Every fruit, leaf and cloud is drawn by the game while you watch.

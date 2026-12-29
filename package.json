@@ -1,17 +1,10 @@
 {
   "name": "pith",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs"
-  },
+  "description": "Peel a small world in one long ribbon. It opens its eyes and sings the path you cut.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "./build.sh"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "@fontsource-variable/sofia-sans-condensed": "^6.0.0",
     "@fontsource-variable/sofia-sans-extra-condensed": "^6.0.0",
@@ -19,5 +12,6 @@
     "esbuild": "^0.28.2",
     "matter-js": "^0.20.0",
     "three": "^0.180.0"
-  }
+  },
+  "private": true
 }

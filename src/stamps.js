@@ -46,3 +46,6 @@ export function makeAtlas() {
   const t = new THREE.CanvasTexture(cv); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return t;
 }
 export const cell = n => { const i = NAMES.indexOf(n); return [(i % G) / G, ((i / G) | 0) / G, 1 / G]; };
+
+// the same engravings for stickers and buttons, in any two colours
+export function stamp(n, size, ink, a, b, pad = .07) { const cv = document.createElement('canvas'); cv.width = cv.height = size; const x = cv.getContext('2d'), k = size * (1 - pad * 2) / 100; x.translate(size * pad, size * pad); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; const m = { '#000': ink, '#f00': a, '#ff0': b }; if (I[n]) I[n]((d, f, lw = 5) => { const p = new Path2D(d); if (f) { x.fillStyle = m[f] || f; x.fill(p); } x.strokeStyle = ink; x.lineWidth = lw; if (lw > 1) x.stroke(p); }); return cv; }

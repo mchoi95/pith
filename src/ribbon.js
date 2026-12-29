@@ -11,13 +11,13 @@ function ribbonGeo(n) {
   g.setAttribute('position', new THREE.BufferAttribute(a.subarray(0, n * RN * 3), 3)); g.setAttribute('k', new THREE.BufferAttribute(a, 4)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.boundingSphere = new THREE.Sphere(new V(), 1e6); return geoCache[n] = g;
 }
 const vert = /* glsl */`
-attribute vec4 k;uniform highp sampler2D uD;uniform float uN1,uTh,uScale,uFlat;uniform vec3 uOff,uMir;uniform vec4 uTaper;
+attribute vec4 k;uniform highp sampler2D uD;uniform float uN1,uTh,uScale,uFlat;uniform vec2 uSlim;uniform vec3 uOff,uMir;uniform vec4 uTaper;
 varying vec3 vSkin,vN,vW;varying float vSide,vGlow,vV,vS,vDep;
 vec4 T(int i,int r){return texelFetch(uD,ivec2(i,r),0);}
 void main(){int i=int(k.x);int m=int(uN1);i=min(i,m);vec4 a=T(i,0),b=T(i,1),c=T(i,2),d=T(i,3);
  vec3 p0=T(max(i-1,0),0).xyz,p1=T(min(i+1,m),0).xyz;vec3 t=normalize(p1-p0+vec3(1e-6));vec3 n=normalize(b.xyz);n=normalize(n-t*dot(n,t));vec3 bi=cross(n,t);
  float fi=float(i),e0=fi/uTaper.x,e1=(float(m)-fi)/uTaper.y;float tp=sqrt(clamp(e0*(2.-min(e0,1.)),.0004,1.));if(e0>=1.)tp=1.;float te=e1>=1.?1.:sqrt(clamp(e1*(2.-e1),.0004,1.));te=mix(1.,te,uTaper.z);tp=mix(1.,tp,uTaper.w);
- float w=(k.y<0.?a.w:b.w)*k.y*tp*te;float w0=(k.y<0.?a.w:b.w)*k.y;
+ float sl=mix(1.,uSlim.x,smoothstep(0.,uSlim.y,float(m)-fi));tp*=sl;float w=(k.y<0.?a.w:b.w)*k.y*tp*te;float w0=(k.y<0.?a.w:b.w)*k.y;
  float th=uTh*(k.z)*min(1.,tp*te*1.4);float cup=w*w*(1.-uFlat)*.42;
  vec3 P=a.xyz+bi*w-n*(th+cup);P*=uMir;P=P*uScale+uOff;
  vec3 N=k.w<.5?normalize(n+bi*w*.8*(1.-uFlat)):(k.w>1.5?-n:bi*sign(k.y));N*=uMir;
@@ -27,7 +27,7 @@ precision highp float;uniform samplerCube uSkin;uniform vec3 uInk,uPith,uGlowC,u
 ${INK}${N3}
 void main(){vec3 d=normalize(vW-cameraPosition);vec3 N=normalize(vN);if(vSide<.5||vSide>1.5)if(dot(N,d)>0.)N=-N;vec3 L=normalize(vec3(-.5,.75,.65));float df=dot(N,L)*.5+.5;vec3 c;
  vec3 q=normalize(vSkin);float hv=dot(vW,vec3(.36,.8,.2));
- if(vSide<.5){vec4 s=texture(uSkin,vec3(-q.x,q.yz));c=s.rgb;float dark=clamp(1.-df*1.25,0.,1.);c=mix(c,uInk,stripes(hv*26.,dark*.62)*.55);c*=mix(.86,1.05,df);
+ if(vSide<.5){vec4 s=texture(uSkin,q);c=s.rgb;float dark=clamp(1.-df*1.25,0.,1.);c=mix(c,uInk,stripes(hv*26.,dark*.62)*.55);c*=mix(.86,1.05,df);
   c=mix(c,uInk,smoothstep(.93,.985,abs(vV))*.55);float sp=pow(max(dot(reflect(d,N),L),0.),26.);c+=sp*.16;}
  else if(vSide>1.5){float f=nz(q*2.3).r;c=uPith*(.93+.1*f);c=mix(c,mix(uPith,uZest,.45),smoothstep(.55,.8,nz(q*5.1).r)*.35);c*=mix(.72,1.04,df);c=mix(c,mix(uPith,uInk,.5),stripes(hv*22.+f*.6,clamp(.75-df,0.,1.)*.7)*.4);c=mix(c,uZest,smoothstep(.9,1.,abs(vV))*.5);}
  else{c=mix(uZest,uPith,smoothstep(.12,.34,vDep));c*=mix(.8,1.05,df);}
@@ -41,7 +41,7 @@ export class Ribbon {
     this.max = max; this.n = 0; this.d = new Float32Array(max * 4 * 4); this.tex = new THREE.DataTexture(this.d, max, 4, THREE.RGBAFormat, THREE.FloatType); this.tex.needsUpdate = true;
     this.x = new Float32Array(max * 3); this.v = new Float32Array(max * 3); this.nm = new Float32Array(max * 3); this.kg = new Float32Array(max); this.ds = new Float32Array(max); this.glow = new Float32Array(max); this.age = new Float32Array(max);
     this.tx = new Float32Array(max * 3); // target pose
-    const u = this.u = { uD: { value: this.tex }, uN1: { value: 0 }, uTh: { value: look.th || .055 }, uScale: { value: 1 }, uFlat: { value: 0 }, uOff: { value: new V() }, uMir: { value: new V(1, 1, 1) }, uTaper: { value: new THREE.Vector4(12, 6, 0, 1) }, uSkin: { value: look.skin }, uInk: { value: look.ink }, uPith: { value: look.pith }, uZest: { value: look.zest }, uGlowC: { value: look.glow }, uTime: { value: 0 }, uMirror: { value: 0 }, uShade: { value: 1 }, uFade: { value: 1 }, uN: { value: look.noise } };
+    const u = this.u = { uD: { value: this.tex }, uN1: { value: 0 }, uTh: { value: look.th || .055 }, uScale: { value: 1 }, uFlat: { value: 0 }, uSlim: { value: new THREE.Vector2(1, 10) }, uOff: { value: new V() }, uMir: { value: new V(1, 1, 1) }, uTaper: { value: new THREE.Vector4(12, 6, 0, 1) }, uSkin: { value: look.skin }, uInk: { value: look.ink }, uPith: { value: look.pith }, uZest: { value: look.zest }, uGlowC: { value: look.glow }, uTime: { value: 0 }, uMirror: { value: 0 }, uShade: { value: 1 }, uFade: { value: 1 }, uN: { value: look.noise } };
     this.mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide });
     this.mesh = new THREE.Mesh(ribbonGeo(max), this.mat); this.mesh.frustumCulled = false; this.look = look; this.mode = 'peel'; this.T = new V(); this.N = new V(); this.t = 0; this.seed = Math.random() * 100; this.curl = look.curl || .4; this.sgn = 1; this.R = 1; this.inside = false;
     this.group = new THREE.Group(); this.group.add(this.mesh); this.notes = [];
@@ -88,6 +88,10 @@ export class Ribbon {
     }
     this.upload(P, N, null);
   }
+  // inside the night there is no room for physics: the strip is carried round you on a smooth path
+  carry(P, N, Q, tip) { const n = this.n, x = this.x, nm = this.nm, R = this.R, p = new V(), g = new V(); let back = tip; this.u.uSlim.value.set(.20, 30);
+    for (let i = n - 1; i >= 0; i--) { back += i === n - 1 ? 0 : this.ds[i + 1]; const o = i * 3, k = Math.min(1, Math.max(0, (back - .04) / 1.05)), w = k * k * (3 - 2 * k); let sx = 0, sy = 0, sz = 0, mx = 0, my = 0, mz = 1; if (w < 1) { const d = this.d, q = this.max * 8 + i * 4; p.set(d[q], d[q + 1], d[q + 2]).applyQuaternion(Q); mx = -p.x; my = -p.y; mz = -p.z; sx = p.x * R; sy = p.y * R; sz = p.z * R; } const S = this.stream(back, SP), l = Math.hypot(S[0], S[1]) || 1; x[o] = sx + (S[0] - sx) * w; x[o + 1] = sy + (S[1] - sy) * w; x[o + 2] = sz + (S[2] - sz) * w - Math.sin(w * Math.PI) * .5; g.set(mx + (-S[0] / l - mx) * w, my + (-S[1] / l - my) * w, mz + (-.55 - mz) * w).normalize(); nm[o] = g.x; nm[o + 1] = g.y; nm[o + 2] = g.z; this.glow[i] *= .9; }
+    this.upload(P, N, null); }
   // the true flat shape of this strip: what you would see if you pressed it under glass
   flatten() {
     const n = this.n, o = new Float32Array(n * 2); let a = 0, x = 0, y = 0; for (let i = 0; i < n; i++) { o[i * 2] = x; o[i * 2 + 1] = y; if (i < n - 1) { a += this.kg[i + 1] * (this.inside ? -1 : 1); const d = this.ds[i + 1] * this.R; x += Math.cos(a) * d; y += Math.sin(a) * d; } } return o; }

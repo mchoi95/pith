@@ -61,7 +61,7 @@ export const WORLDS = [
     A: '#fff6e6', B: '#e8315b', C: '#19a7a0', D: '#ffc23d', p: ['#e8315b', '#ffd0dc', '#fff8ee'],
     note: 'Will not keep still. Mind the gap between the bands.', stamps: [] },
   { id: 'night', name: 'The Night', skin: 'night', seed: 3, pulp: 8, w: .20, speed: 1.5, curl: .5, inside: true,
-    sky: '#0a1030', sky2: '#0a1030', motif: 12, ink: '#050818', pith: '#2a3670', zest: '#101a48', glow: '#fff3b0',
+    sky: '#0a1030', sky2: '#0a1030', motif: 12, ink: '#050818', pith: '#f2a86e', zest: '#3b4796', glow: '#fff3b0',
     A: '#0c1440', B: '#24347e', C: '#8fa4e8', D: '#fff3c8', p: ['#ffb36b', '#ffe3a8', '#ffffff'],
     note: 'The last one. You are standing inside it.', stamps: [] },
 ];

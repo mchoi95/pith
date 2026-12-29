@@ -72,7 +72,7 @@ export class Mask {
   mark(a, n, serial, time, bandFn) {
     let got = 0; const du = Math.max(2, Math.ceil(a.p.distanceTo(n.p) / .007)), W = Math.max(n.L + n.R, a.L + a.R), dv = Math.ceil(W / .0075);
     for (let i = 0; i <= du; i++) { const f = i / du, L = a.L + (n.L - a.L) * f, R = a.R + (n.R - a.R) * f, px = a.p.x + (n.p.x - a.p.x) * f, py = a.p.y + (n.p.y - a.p.y) * f, pz = a.p.z + (n.p.z - a.p.z) * f, bx = a.b.x + (n.b.x - a.b.x) * f, by = a.b.y + (n.b.y - a.b.y) * f, bz = a.b.z + (n.b.z - a.b.z) * f;
-      for (let j = 0; j <= dv; j++) { const k = -L + (L + R) * j / dv; let x = px + bx * k, y = py + by * k, z = pz + bz * k; if (bandFn) { const q = bandFn(x, y, z); x = q[0]; z = q[1]; }
+      for (let j = 0; j <= dv; j++) { const k = -L + (L + R) * j / dv; let x = px + bx * k, y = py + by * k, z = pz + bz * k; if (bandFn) { const q = bandFn(x, y, z, f); x = q[0]; z = q[1]; }
         const e = texel(x, y, z); if (this.id[e] === FREE) { this.id[e] = serial; this.t[e] = time; got += area[e]; this.cut += area[e]; }  } }
     return got;
   }

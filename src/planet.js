@@ -29,14 +29,14 @@ float hole(vec3 q){ // 1 where the skin has gone. q in fruit space
  #ifdef MINI
  return uBare;
  #else
- q=bnd(q);vec4 m=texture(uMask,vec3(-q.x,q.yz));float lo=texture(uLow,q).r;float h=m.r;
+ q=bnd(q);vec4 m=texture(uMask,q);float lo=texture(uLow,q).r;float h=m.r;
  #ifdef HEAL
  float age=mod(uNow-m.g+1.,1.);float e=(nz(q*2.4).r-.5)*.045;h*=smoothstep(uHeal+.012,uHeal-.012,age+e);
  #endif
  return max(max(h,smoothstep(.45,.55,lo)*step(.02,lo)),uBare);
  #endif
 }
-vec3 skinAt(vec3 q){return texture(uSkin,vec3(-q.x,q.yz)).rgb;}
+vec3 skinAt(vec3 q){return texture(uSkin,q).rgb;}
 void main(){
  vec3 ro=(cameraPosition-uC)/uS,rd=normalize(w-cameraPosition);ro*=uMir;rd*=uMir;
  vec3 L=normalize(vec3(-.52,.72,.62)*uMir);vec3 col;float alpha=1.;
@@ -59,7 +59,7 @@ void main(){
   {vec3 r=q-uPoke.xyz;n=normalize(n-(r*exp(-dot(r,r)*60.)*uPoke.w*9.)*Qi);}
   float df=dot(n,L);vec3 bq=bnd(q);vec3 sk=skinAt(bq);
   #ifdef HEAL
-  {vec4 wm=texture(uMask,vec3(-q.x,q.yz));float was=max(wm.r,wm.b);sk=mix(sk,mix(vec3(.72,.86,.32),vec3(.5,.72,.2),nz(q*3.).r),smoothstep(.4,.6,was)*.8);}
+  {vec4 wm=texture(uMask,q);float was=max(wm.r,wm.b);sk=mix(sk,mix(vec3(.72,.86,.32),vec3(.5,.72,.2),nz(q*3.).r),smoothstep(.4,.6,was)*.8);}
   #endif
   float lost=0.;
   #ifndef MINI
@@ -89,11 +89,11 @@ void main(){
   if(wall){float dep=clamp((length(pp)-rin)/uTh,0.,1.);vec3 ql=Qi*pp;float f=nz(ql*2.6).r;col=mix(uPith*(.9+.14*f),uZest,smoothstep(.80,.9,dep));vec3 gn=normalize(pp);col*=mix(.62,1.06,clamp(dep*1.3,0.,1.))*(.88+.18*dot(gn,L));col=mix(col,mix(uPith,uP0,.6),(1.-dep)*(1.-dep)*.5);}
   else if(core){vec3 pc=(ro+rd*te)/rin;vec3 l=Qi*pc;vec3 dl=Qi*rd;float ndv=max(dot(pc,-rd),0.);
    #ifdef ONION
-   vec3 sk=texture(uSkin2,vec3(-l.x,l.yz)).rgb;float df=dot(pc,L);float dk=smoothstep(.42,-.55,df);float hc=acos(clamp(dot(pc,normalize(vec3(.42,.86,-.2))),-1.,1.));col=mix(sk,uInk,stripes(hc*23.,dk*.7)*.7);col*=mix(1.02,.8,dk);col=mix(col,uInk,smoothstep(.88,.98,1.-ndv)*.8);
+   vec3 sk=texture(uSkin2,l).rgb;float df=dot(pc,L);float dk=smoothstep(.42,-.55,df);float hc=acos(clamp(dot(pc,normalize(vec3(.42,.86,-.2))),-1.,1.));col=mix(sk,uInk,stripes(hc*23.,dk*.7)*.7);col*=mix(1.02,.8,dk);col=mix(col,uInk,smoothstep(.88,.98,1.-ndv)*.8);
    #else
    {vec3 r=l-uPoke.xyz;float dd=dot(r,r);dl-=r*exp(-dd*40.)*uPoke.w*2.;}
    float gl;vec3 bp;col=pulp(l,normalize(dl),ndv,gl,bp);vec3 n=normalize(pc+(bp-(r3(uPoke,l))*uPoke.w*7.)*Qi);
-   float df=dot(n,L)*.5+.5;col*=mix(.66,1.12,df);vec3 rf=reflect(rd,n);float s1=max(dot(rf,L),0.);float s2=max(dot(rf,normalize(vec3(.7,-.25,.65))),0.);
+   float df=dot(n,L)*.5+.5;col*=mix(.66,1.12,df);vec3 rf=reflect(rd,normalize(pc+(bp*.22-(r3(uPoke,l))*uPoke.w*7.)*Qi));float s1=max(dot(rf,L),0.);float s2=max(dot(rf,normalize(vec3(.7,-.25,.65))),0.);
    // window-shaped highlight: reads as wet
    vec3 lt=normalize(cross(L,vec3(0,1,0))),lb=cross(L,lt);vec2 wn=vec2(dot(rf,lt),dot(rf,lb));float win=smoothstep(.17,.145,abs(wn.x))*smoothstep(.2,.175,abs(wn.y))*step(0.,dot(rf,L))*(1.-smoothstep(.016,.008,abs(wn.x))*.8);
    col+=vec3(1.,.98,.94)*(win*.75+pow(s1,60.)*.5)*gl+uP1*pow(s2,7.)*.35*gl;

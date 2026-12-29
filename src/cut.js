@@ -56,10 +56,10 @@ export class Cut {
     n.L = l.k === 1 ? l.d + .008 : l.k === 2 ? Math.min(w, l.d) : w; n.R = r.k === 1 ? r.d + .008 : r.k === 2 ? Math.min(w, r.d) : w;
     const a = this.nodes[this.nodes.length - 1];
     if (a) { const lim = .022; n.L = Math.max(a.L - lim * 2, Math.min(a.L + lim, n.L)); n.R = Math.max(a.R - lim * 2, Math.min(a.R + lim, n.R));
-      t1.crossVectors(a.p, n.p).normalize(); const an = a.p.angleTo(n.p); t2.copy(a.t).applyAxisAngle(t1, an); n.kg = Math.atan2(t3.crossVectors(t2, n.t).dot(n.p), t2.dot(n.t)); n.ds = an; } else { n.L = n.R = w * .35; n.ds = DS; }
-    this.serial++; n.s = this.serial; this.nodes.push(n);
+      t1.crossVectors(a.p, n.p).normalize(); const an = a.p.angleTo(n.p); t2.copy(a.t).applyAxisAngle(t1, an); n.kg = Math.atan2(t3.crossVectors(t2, n.t).dot(n.p), t2.dot(n.t)); n.ds = an; } else { n.L = n.R = w * .35; n.ds = DS; if (this.onNode) this.onNode(n); }
+    this.serial++; n.s = this.serial; this.nodes.push(n); n.at = this.time;
     if (a) { // paint a hair wider wherever the neighbour is already bare, so no slivers are left standing
-      const g = sg => { const k = (sg > 0 ? n.R : n.L) + .034; t2.copy(n.p).addScaledVector(n.b, sg * k).normalize(); return this.look(t2, this.serial) === 1 ? .034 : 0; }; n.gL = g(-1); n.gR = g(1); this.m.strip({ p: a.p, b: a.b, L: a.L + (a.gL || 0), R: a.R + (a.gR || 0) }, { p: n.p, b: n.b, L: n.L + n.gL, R: n.R + n.gR }, this.rules.tv ? this.rules.tv(this.time) : 0); const got = this.m.mark(a, n, this.serial, this.time, this.bandXZ); this.ev.push({ k: 'cut', n, got }); if (got < .15 * DS * w) { this.dry = (this.dry || 0) + 1; if (this.dry > 14 && !this.rules.endless) this.end(); } else this.dry = 0; }
+      const g = sg => { const k = (sg > 0 ? n.R : n.L) + .034; t2.copy(n.p).addScaledVector(n.b, sg * k).normalize(); return this.look(t2, this.serial) === 1 ? .034 : 0; }; n.gL = g(-1); n.gR = g(1); this.m.strip({ p: a.p, b: a.b, L: a.L + (a.gL || 0), R: a.R + (a.gR || 0) }, { p: n.p, b: n.b, L: n.L + n.gL, R: n.R + n.gR }, this.rules.tv ? this.rules.tv(this.time) : 0); const got = this.m.mark(a, n, this.serial, this.time, this.bandXZ); if (this.onNode) this.onNode(n); this.ev.push({ k: 'cut', n, got }); if (got < .15 * DS * w) { this.dry = (this.dry || 0) + 1; if (this.dry > 14 && !this.rules.endless) this.end(); } else this.dry = 0; }
     if (this.nodes.length >= (this.rules.maxNodes || 1500)) this.end();
   }
   end() { if (!this.active) return; this.active = false; this.v = 0; this.ev.push({ k: 'end' }); }
